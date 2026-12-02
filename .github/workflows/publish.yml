@@ -1,0 +1,24 @@
+name: 上架新版本
+
+on:
+  push:
+    branches: [upload]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 建立版本並上傳 SnapStitch.exe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(tr -d '[:space:]' < VERSION)
+          if gh release view "$V" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$V" SnapStitch.exe --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$V" SnapStitch.exe --title "SnapStitch $V" --notes-file NOTES.md --target main --latest --repo "$GITHUB_REPOSITORY"
+          fi
